@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>السياحة والبيئة - منصة المذاكرة التفاعلية</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        emeraldEco: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        turq: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                        },
+                        sand: {
+                            50: '#fdfaf3',
+                            100: '#f7eed6',
+                            200: '#efe0b3',
+                            500: '#d4a34a',
+                            600: '#b8862e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        /* موجات الفويس نوت المتحركة */
+        .wave-bar {
+            width: 4px;
+            border-radius: 9999px;
+            transition: height 0.2s ease;
+        }
+        .playing .wave-bar {
+            animation: waveAnim 1s ease-in-out infinite;
+        }
+        .playing .wave-bar:nth-child(2n) { animation-delay: 0.15s; }
+        .playing .wave-bar:nth-child(3n) { animation-delay: 0.3s; }
+        .playing .wave-bar:nth-child(4n) { animation-delay: 0.45s; }
+        .playing .wave-bar:nth-child(5n) { animation-delay: 0.6s; }
+        
+        @keyframes waveAnim {
+            0%, 100% { height: 8px; }
+            50% { height: 28px; }
+        }
+
+        /* شريط التمرير المخصص */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #059669; }
+    </style>
+</head>
+<body class="bg-sand-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- الشريط العلوي (Navbar) -->
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-emeraldEco-100 dark:border-slate-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <!-- الشعار -->
+            <div onclick="showSection('home')" class="flex items-center gap-2.5 cursor-pointer group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emeraldEco-600 to-turq-600 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div class="leading-tight">
+                    <h1 class="font-extrabold text-sm sm:text-base text-emeraldEco-900 dark:text-emeraldEco-400">السياحة والبيئة</h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">المستوى الأول • بديل الكتاب التفاعلي</p>
+                </div>
+            </div>
+
+            <!-- روابط التنقل -->
+            <nav class="flex items-center gap-1 sm:gap-2">
+                <button onclick="showSection('home')" id="nav-home" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-emeraldEco-100 text-emeraldEco-800 dark:bg-emeraldEco-900/50 dark:text-emeraldEco-300">
+                    الوحدات (11)
+                </button>
+                <button onclick="showSection('map')" id="nav-map" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    خريطة الربط
+                </button>
+                <button onclick="showSection('quiz')" id="nav-quiz" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    الاختبار النهائي
+                </button>
+                <!-- زر الوضع الليلي/النهاري -->
+                <button onclick="toggleDarkMode()" title="تبديل الوضع الليلي/النهاري" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-400 hover:scale-105 transition mr-1">
+                    <svg id="theme-icon-dark" class="w-5 h-5 hidden dark:block" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"/>
+                    </svg>
+                    <svg id="theme-icon-light" class="w-5 h-5 block dark:hidden" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
+                    </svg>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ======================= 1. الصفحة الرئيسية ======================= -->
+        <section id="section-home" class="space-y-8">
+            <!-- Hero Banner + لوحة التقدم -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-emeraldEco-800 via-turq-700 to-emeraldEco-900 text-white p-6 sm:p-10 shadow-xl">
+                <!-- زخرفة خلفية -->
+                <svg class="absolute left-0 bottom-0 w-72 h-72 opacity-10 pointer-events-none" viewBox="0 0 200 200" fill="currentColor">
+                    <path d="M100,10 C150,10 190,50 190,100 C190,150 150,190 100,190 C50,190 10,150 10,100 C10,50 50,10 100,10 Z M100,40 L130,100 L100,160 L70,100 Z"/>
+                </svg>
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+                    <div class="lg:col-span-2 space-y-3">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur text-sand-100 text-xs font-semibold">
+                            🌿 مقرر: موضوعات مختارة في السياحة والبيئة — المستوى الأول
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-black leading-tight">
+                            ذاكر المنهج كامل بالفويس نوت، الإنفوجرافيك، والربط الذكي!
+                        </h2>
+                        <p class="text-emeraldEco-100 text-sm sm:text-base max-w-2xl leading-relaxed">
+                            بديلك العصري للكتاب الجامعي. كل وحدة مصممة بملخص صوتي سريع، رسوم توضيحية بصرية، وروابط ذهنية تثبت المعلومة في دماغك، مع اختبار نهائي شامل.
+                        </p>
+                        <div class="pt-2 flex flex-wrap gap-3">
+                            <button onclick="openUnit(1)" class="px-5 py-2.5 rounded-xl bg-sand-500 hover:bg-sand-600 text-slate-950 font-bold text-sm shadow-lg transition transform hover:-translate-y-0.5">
+                                ابدأ بالوحدة الأولى ←
+                            </button>
+                            <button onclick="showSection('map')" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur font-bold text-sm transition">
+                                استكشف خريطة الربط
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- بطاقة شريط التقدم -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-sm">تقدمك في المذاكرة</span>
+                            <span id="progress-percent" class="text-2xl font-black text-sand-200">0%</span>
+                        </div>
+                        <div class="w-full h-3.5 bg-black/25 rounded-full overflow-hidden">
+                            <div id="progress-bar" class="h-full bg-gradient-to-l from-sand-200 to-sand-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-emeraldEco-100">
+                            <span id="progress-count">أتممت 0 من 11 وحدة</span>
+                            <button onclick="resetProgress()" class="underline hover:text-white transition">إعادة ضبط</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شبكة بطاقات الوحدات الـ 11 -->
+            <div class="space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span class="w-2 h-6 rounded-full bg-emeraldEco-600"></span>
+                        موضوعات المنهج الدراسي (11 وحدة)
+                    </h3>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">مرتبة وفق فهرس الكتاب وخطة الأسابيع</span>
+                </div>
+
+                <div id="units-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- يتم توليد البطاقات تلقائياً بواسطة JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================= 2. عرض الوحدة التفاعلي ======================= -->
+        <section id="section-unit" class="hidden space-y-6">
+            <!-- شريط العودة والتنقل السريع -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <button onclick="showSection('home')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-bold hover:border-emeraldEco-500 transition shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    العودة لجميع الوحدات
+                </button>
+                <div class="flex items-center gap-2">
+                    <button id="btn-prev-unit" onclick="navigateUnit(-1)" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-bold hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 transition">
+                        الوحدة السابقة
+                    </button>
+                    <button id="btn-next-unit" onclick="navigateUnit(1)" class="px-3.5 py-2 rounded-xl bg-emeraldEco-600 text-white text-xs sm:text-sm font-bold hover:bg-emeraldEco-700 disabled:opacity-40 transition">
+                        الوحدة التالية
+                    </button>
+                </div>
+            </div>
+
+            <!-- حاوية محتوى الوحدة -->
+            <div id="unit-content" class="space-y-6">
+                <!-- يتم حقن محتوى الوحدة هنا -->
+            </div>
+        </section>
+
+        <!-- ======================= 3. خريطة الربط الشاملة ======================= -->
+        <section id="section-map" class="hidden space-y-8">
+            <div class="text-center max-w-3xl mx-auto space-y-2">
+                <span class="inline-block px-3 py-1 rounded-full bg-turq-100 dark:bg-turq-900/40 text-turq-700 dark:text-turq-300 text-xs font-bold">
+                    خريطة ذهنية متكاملة
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+                    خريطة الربط الشاملة للمنهج
+                </h2>
+                <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+                    كل وحدة في المنهج هي حلقة في سلسلة مترابطة. اضغط على أي محطة في المسار للانتقال مباشرة إلى وحدتها!
+                </p>
+            </div>
+
+            <!-- المسار البصري التفاعلي -->
+            <div class="space-y-6">
+                <!-- المسار 1 -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-emeraldEco-200 dark:border-emeraldEco-900/50 shadow-sm">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="w-10 h-10 rounded-xl bg-emeraldEco-100 dark:bg-emeraldEco-900/50 text-emeraldEco-700 dark:text-emeraldEco-300 flex items-center justify-center font-black">1</span>
+                        <div>
+                            <h3 class="font-extrabold text-lg">المسار البيئي الطبيعي (الأساس)</h3>
+                            <p class="text-xs text-slate-500">نفهم البيئة أولاً لنعرف كيف نحولها إلى منتج سياحي</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                        <button onclick="openUnit(1)" class="text-right p-4 rounded-2xl bg-emeraldEco-50 dark:bg-slate-800 border border-emeraldEco-200 dark:border-slate-700 hover:border-emeraldEco-500 transition">
+                            <span class="text-xs font-bold text-emeraldEco-700 dark:text-emeraldEco-400">الوحدة 1 (ص 8)</span>
+                            <h4 class="font-bold mt-1">تعريف البيئة ومكوناتها وأقسامها</h4>
+                            <p class="text-xs text-slate-500 mt-1">مكونات حيوية + غير حيوية = نظام بيئي</p>
+                        </button>
+                        <button onclick="openUnit(2)" class="text-right p-4 rounded-2xl bg-emeraldEco-50 dark:bg-slate-800 border border-emeraldEco-200 dark:border-slate-700 hover:border-emeraldEco-500 transition">
+                            <span class="text-xs font-bold text-emeraldEco-700 dark:text-emeraldEco-400">الوحدة 2 (ص 19)</span>
+                            <h4 class="font-bold mt-1">المقومات البيئية كأساس للمنتج السياحي</h4>
+                            <p class="text-xs text-slate-500 mt-1">تحويل المناخ والشواطئ والتنوع إلى جذب سياحي</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- سهم ربط -->
+                <div class="flex justify-center text-emeraldEco-600 dark:text-emeraldEco-400">
+                    <svg class="w-8 h-8 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                </div>
+
+                <!-- المسار 2 -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-sand-200 dark:border-amber-900/50 shadow-sm">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="w-10 h-10 rounded-xl bg-sand-100 dark:bg-amber-900/40 text-sand-600 dark:text-amber-300 flex items-center justify-center font-black">2</span>
+                        <div>
+                            <h3 class="font-extrabold text-lg">المسار الجغرافي والجيولوجي والحيوي لمصر</h3>
+                            <p class="text-xs text-slate-500">تطبيق المفاهيم البيئية على أرض مصر ومناخها وكائناتها</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <button onclick="openUnit(3)" class="text-right p-4 rounded-2xl bg-sand-50 dark:bg-slate-800 border border-sand-200 dark:border-slate-700 hover:border-sand-500 transition">
+                            <span class="text-xs font-bold text-sand-600 dark:text-amber-400">الوحدة 3 (ص 25)</span>
+                            <h4 class="font-bold mt-1">الطبيعة والجيولوجية المصرية ومظاهر السطح</h4>
+                            <p class="text-xs text-slate-500 mt-1">وادي النيل، الصحراء الغربية والشرقية، سيناء</p>
+                        </button>
+                        <button onclick="openUnit(4)" class="text-right p-4 rounded-2xl bg-sand-50 dark:bg-slate-800 border border-sand-200 dark:border-slate-700 hover:border-sand-500 transition">
+                            <span class="text-xs font-bold text-sand-600 dark:text-amber-400">الوحدة 4 (ص 46)</span>
+                            <h4 class="font-bold mt-1">التكوينات الجيولوجية والمناخ والبيئة النباتية والحيوانية</h4>
+                            <p class="text-xs text-slate-500 mt-1">الحجر الرملي النوبي، الأقاليم المناخية، التنوع الحيوي</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- سهم ربط -->
+                <div class="flex justify-center text-turq-600 dark:text-turq-400">
+                    <svg class="w-8 h-8 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                </div>
+
+                <!-- المسار 3 -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-turq-200 dark:border-turq-900/50 shadow-sm">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="w-10 h-10 rounded-xl bg-turq-100 dark:bg-turq-900/50 text-turq-700 dark:text-turq-300 flex items-center justify-center font-black">3</span>
+                        <div>
+                            <h3 class="font-extrabold text-lg">مسار السياحة البيئية والجيولوجية والمحميات</h3>
+                            <p class="text-xs text-slate-500">ثمرة المسارين السابقين: سياحة مسؤولة تحمي الطبيعة</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <button onclick="openUnit(5)" class="text-right p-4 rounded-2xl bg-turq-50 dark:bg-slate-800 border border-turq-200 dark:border-slate-700 hover:border-turq-500 transition">
+                            <span class="text-xs font-bold text-turq-700 dark:text-turq-400">الوحدة 5 (ص 55)</span>
+                            <h4 class="font-bold mt-1">السياحة البيئية ومفهومها وأهدافها</h4>
+                        </button>
+                        <button onclick="openUnit(6)" class="text-right p-4 rounded-2xl bg-turq-50 dark:bg-slate-800 border border-turq-200 dark:border-slate-700 hover:border-turq-500 transition">
+                            <span class="text-xs font-bold text-turq-700 dark:text-turq-400">الوحدة 6 (ص 66)</span>
+                            <h4 class="font-bold mt-1">نماذج السياحة البيئية ومناطقها في مصر</h4>
+                        </button>
+                        <button onclick="openUnit(7)" class="text-right p-4 rounded-2xl bg-turq-50 dark:bg-slate-800 border border-turq-200 dark:border-slate-700 hover:border-turq-500 transition">
+                            <span class="text-xs font-bold text-turq-700 dark:text-turq-400">الوحدة 7 (ص 78)</span>
+                            <h4 class="font-bold mt-1">السياحة الجيولوجية والمحميات الطبيعية</h4>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- سهم ربط -->
+                <div class="flex justify-center text-indigo-500">
+                    <svg class="w-8 h-8 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                </div>
+
+                <!-- المسار 4 -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-indigo-200 dark:border-indigo-900/50 shadow-sm">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-black">4</span>
+                        <div>
+                            <h3 class="font-extrabold text-lg">المسار الاجتماعي والثقافي والاستدامة</h3>
+                            <p class="text-xs text-slate-500">دور الإنسان والمجتمع ومواجهة التحديات بالطاقة النظيفة</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <button onclick="openUnit(8)" class="text-right p-4 rounded-2xl bg-indigo-50 dark:bg-slate-800 border border-indigo-200 dark:border-slate-700 hover:border-indigo-500 transition">
+                            <span class="text-xs font-bold text-indigo-700 dark:text-indigo-400">الوحدة 8 (ص 96)</span>
+                            <h4 class="font-bold mt-1">البيئة الاجتماعية وعلاقتها بالسياحة</h4>
+                        </button>
+                        <button onclick="openUnit(9)" class="text-right p-4 rounded-2xl bg-indigo-50 dark:bg-slate-800 border border-indigo-200 dark:border-slate-700 hover:border-indigo-500 transition">
+                            <span class="text-xs font-bold text-indigo-700 dark:text-indigo-400">الوحدة 9 (ص 103)</span>
+                            <h4 class="font-bold mt-1">إدارة عناصر البيئة الاجتماعية والثقافة السياحية</h4>
+                        </button>
+                        <button onclick="openUnit(10)" class="text-right p-4 rounded-2xl bg-rose-50 dark:bg-slate-800 border border-rose-200 dark:border-slate-700 hover:border-rose-500 transition">
+                            <span class="text-xs font-bold text-rose-700 dark:text-rose-400">الوحدة 10 (ص 119)</span>
+                            <h4 class="font-bold mt-1">المشكلات البيئية وتأثيرها على السياحة</h4>
+                        </button>
+                        <button onclick="openUnit(11)" class="text-right p-4 rounded-2xl bg-emeraldEco-50 dark:bg-slate-800 border border-emeraldEco-200 dark:border-slate-700 hover:border-emeraldEco-500 transition">
+                            <span class="text-xs font-bold text-emeraldEco-700 dark:text-emeraldEco-400">الوحدة 11 (ص 130)</span>
+                            <h4 class="font-bold mt-1">مصادر الطاقة الجديدة والمتجددة في السياحة</h4>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================= 4. الاختبار النهائي التفاعلي ======================= -->
+        <section id="section-quiz" class="hidden max-w-3xl mx-auto space-y-6">
+            <div class="text-center space-y-2">
+                <span class="inline-block px-3 py-1 rounded-full bg-sand-100 dark:bg-amber-900/40 text-sand-600 dark:text-amber-300 text-xs font-bold">
+                    تقييم شامل للمقرر
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+                    الاختبار النهائي التفاعلي (18 سؤال)
+                </h2>
+                <p class="text-sm text-slate-600 dark:text-slate-400">
+                    أسئلة اختيار من متعدد وصح/خطأ تغطي الوحدات الـ 11 مع تصحيح فوري وشرح السبب وتحديد الوحدات التي تحتاج لمراجعة.
+                </p>
+            </div>
+
+            <!-- شريط تقدم الاختبار -->
+            <div id="quiz-container" class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-lg space-y-6">
+                <!-- يتم حقن الأسئلة أو النتيجة هنا -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- تذييل الصفحة -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-5 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 dark:text-slate-400">
+            منصة المذاكرة التفاعلية لمقرر «موضوعات مختارة في السياحة والبيئة — المستوى الأول» • صُممت لمساعدتك على الفهم والربط بديلاً عن الكتاب التقليدي.
+        </div>
+    </footer>
+
+    <!-- رسالة منبثقة مخصصة (Toast) بدلاً من alert -->
+    <div id="toast" class="fixed bottom-5 left-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-emeraldEco-800 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-bold flex items-center gap-2 pointer-events-none">
+        <span>✅</span>
+        <span id="toast-msg">تم الحفظ بنجاح</span>
+    </div>
+
+    <script>
+        // ========================= بيانات المنهج (11 وحدة) =========================
+        const unitsData = [
+            {
+                id: 1,
+                page: "ص 8",
+                week: "الأسبوع 1",
+                title: "تعريف البيئة ومكوناتها وأقسامها",
+                subtitle: "المدخل الأساسي لفهم النظام البيئي",
+                icon: "🌍",
+                voiceText: "أهلاً بك في الوحدة الأولى: تعريف البيئة ومكوناتها. ببساطة، البيئة هي كل ما يحيط بالإنسان من كائنات حية ومظاهر طبيعية وصناعية يتفاعل معها. تنقسم مكوناتها إلى قسمين رئيسيين: مكونات حيوية مثل الإنسان والنبات والحيوان والكائنات الدقيقة، ومكونات غير حيوية مثل الماء والهواء والتربة والطاقة الشمسية. وتقسم البيئة أيضاً إلى بيئة طبيعية من صنع الله، وبيئة مشيدة أو اصطناعية من صنع الإنسان كالمدن والفنادق، وبيئة اجتماعية تشمل العادات والتقاليد.",
+                summaryPoints: [
+                    { title: "تعريف البيئة", text: "هي الإطار أو الوسط الذي يعيش فيه الإنسان ويؤثر فيه ويتأثر به، ويشمل كل ما يحيط به من مكونات مادية ومعنوية." },
+                    { title: "المكونات الحيوية (Biotic)", text: "تشمل الكائنات المنتجة (النباتات)، المستهلكة (الإنسان والحيوان)، والمحللة (البكتيريا والفطريات)." },
+                    { title: "المكونات غير الحيوية (Abiotic)", text: "تشمل العناصر الفيزيائية والكيميائية مثل: الضوء، الحرارة، الماء، الهواء، التربة، والمعادن." },
+                    { title: "أقسام البيئة الرئيسية", text: "1) بيئة طبيعية (بحار، جبال، صحاري) • 2) بيئة اصطناعية/مشيدة (مدن، منتجعات) • 3) بيئة اجتماعية وثقافية." }
+                ],
+                infographicHTML: `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                        <svg viewBox="0 0 360 220" class="w-full h-auto bg-emeraldEco-50/70 dark:bg-slate-800/70 rounded-2xl p-2">
+                            <!-- المركز -->
+                            <circle cx="180" cy="110" r="42" fill="#059669"/>
+                            <text x="180" y="106" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">النظام</text>
+                            <text x="180" y="124" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">البيئي</text>
+                            <!-- خطوط ربط -->
+                            <line x1="138" y1="110" x2="90" y2="65" stroke="#10b981" stroke-width="3" stroke-dasharray="5,4"/>
+                            <line x1="138" y1="110" x2="90" y2="155" stroke="#10b981" stroke-width="3" stroke-dasharray="5,4"/>
+                            <line x1="222" y1="110" x2="270" y2="65" stroke="#0d9488" stroke-width="3" stroke-dasharray="5,4"/>
+                            <line x1="222" y1="110" x2="270" y2="155" stroke="#0d9488" stroke-width="3" stroke-dasharray="5,4"/>
+                            <!-- دوائر فرعية -->
+                            <rect x="20" y="38" width="95" height="46" rx="12" fill="#10b981"/>
+                            <text x="67" y="59" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">كائنات حية</text>
+                            <text x="67" y="74" text-anchor="middle" fill="#ecfdf5" font-size="9">إنسان • نبات • حيوان</text>
+                            
+                            <rect x="20" y="136" width="95" height="46" rx="12" fill="#047857"/>
+                            <text x="67" y="157" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">كائنات محللة</text>
+                            <text x="67" y="172" text-anchor="middle" fill="#ecfdf5" font-size="9">بكتيريا • فطريات</text>
+
+                            <rect x="245" y="38" width="95" height="46" rx="12" fill="#0d9488"/>
+                            <text x="292" y="59" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">عناصر غير حية</text>
+                            <text x="292" y="74" text-anchor="middle" fill="#f0fdfa" font-size="9">ماء • هواء • تربة</text>
+
+                            <rect x="245" y="136" width="95" height="46" rx="12" fill="#d4a34a"/>
+                            <text x="292" y="157" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="bold">بيئة مشيدة</text>
+                            <text x="292" y="172" text-anchor="middle" fill="#1e293b" font-size="9">فنادق • مدن • طرق</text>
+                        </svg>
+                        <div class="space-y-2.5 text-sm">
+                            <div class="p-3 rounded-xl bg-emeraldEco-50 dark:bg-slate-800 border-r-4 border-emeraldEco-600">
+                                <strong>البيئة الطبيعية:</strong> كل ما خلقه الله دون تدخل الإنسان (البحار، الجبال، المناخ).
+                            </div>
+                            <div class="p-3 rounded-xl bg-sand-50 dark:bg-slate-800 border-r-4 border-sand-500">
+                                <strong>البيئة المشيدة:</strong> ما أنشأه الإنسان لإشباع حاجاته (المنتجعات، المطارات، المتاحف).
+                            </div>
+                            <div class="p-3 rounded-xl bg-turq-50 dark:bg-slate-800 border-r-4 border-turq-600">
+                                <strong>البيئة الاجتماعية:</strong> العلاقات، العادات، التقاليد، والقوانين المنظمة للمجتمع.
+                            </div>
+                        </div>
+                    </div>
+                `,
+                linksText: "تُعد هذه الوحدة حجر الأساس للمنهج كله؛ فبدون فهم أقسام البيئة ومكوناتها لن نستطيع تحويلها إلى منتج سياحي في (الوحدة 2)، كما أن «البيئة الاجتماعية» المذكورة هنا هي التي سندرسها بالتفصيل في (الوحدتين 8 و9)."
+            },
+            {
+                id: 2,
+                page: "ص 19",
+                week: "الأسبوع 2",
+                title: "المقومات البيئية كأساس للمنتج السياحي",
+                subtitle: "كيف تصبح الطبيعة عنصر جذب سياحي؟",
+                icon: "🏖️",
+                voiceText: "في الوحدة الثانية ندرس المقومات البيئية كأساس للمنتج السياحي. المنتج السياحي لا يقوم على الفنادق فقط، بل يعتمد أولاً على المقومات الطبيعية مثل الموقع الجغرافي المتميز، المناخ المعتدل المشمس، التنوع البيولوجي، والموارد المائية كالبحار والأنهار والعيون الكبريتية. هذه المقومات هي المادة الخام التي تجذب السائح وتحقق له المتعة والاستجمام والاستشفاء.",
+                summaryPoints: [
+                    { title: "الموقع الجغرافي", text: "تقع مصر في قلب العالم القديم وتطل على البحرين المتوسط والأحمر، مما يجعلها مقصداً عالمياً." },
+                    { title: "المناخ المعتدل", text: "سطوع الشمس معظم أيام السنة ودفء الشتاء يجعلانها مثالية للسياحة الشتوية والشاطئية." },
+                    { title: "الموارد المائية", text: "نهر النيل، البحيرات، الشعاب المرجانية في البحر الأحمر، والعيون الكبريتية للاستشفاء." },
+                    { title: "التكامل السياحي", text: "تحويل المقوم البيئي إلى منتج سياحي يتطلب بنية تحتية وخدمات (البيئة المشيدة) تحافظ عليه ولا تدمره." }
+                ],
+                infographicHTML: `
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                        <div class="p-4 rounded-2xl bg-turq-50 dark:bg-slate-800 border border-turq-200 dark:border-slate-700">
+                            <div class="text-3xl mb-1">🧭</div>
+                            <div class="font-bold text-sm">الموقع الاستراتيجي</div>
+                            <div class="text-xs text-slate-500 mt-1">ملتقى 3 قارات</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-sand-50 dark:bg-slate-800 border border-sand-200 dark:border-slate-700">
+                            <div class="text-3xl mb-1">☀️</div>
+                            <div class="font-bold text-sm">المناخ المشمس</div>
+                            <div class="text-xs text-slate-500 mt-1">جذب شتوي وصيفي</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emeraldEco-50 dark:bg-slate-800 border border-emeraldEco-200 dark:border-slate-700">
+                            <div class="text-3xl mb-1">🌊</div>
+                            <div class="font-bold text-sm">الموارد المائية</div>
+                            <div class="text-xs text-slate-500 mt-1">بحار • نيل • عيون</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-slate-800 border border-indigo-200 dark:border-slate-700">
+                            <div class="text-3xl mb-1">🦋</div>
+                            <div class="font-bold text-sm">التنوع الحيوي</div>
+                            <div class="text-xs text-slate-500 mt-1">نباتات وحيوانات نادرة</div>
+                        </div>
+                    </div>
+                `,
+                linksText: "ترتبط هذه الوحدة مباشرة بـ (الوحدة 1) حيث نأخذ مكونات البيئة الطبيعية ونوظفها اقتصادياً، وتمهد لنا الطريق لدراسة أرض مصر تحديداً في (الوحدتين 3 و4) ثم السياحة البيئية في (الوحدة 5)."
+            },
+            {
+                id: 3,
+                page: "ص 25",
+                week: "الأسبوع 3",
+                title: "الطبيعة والجيولوجية المصرية ومظاهر السطح",
+                subtitle: "الأقاليم التضاريسية الأربعة في مصر",
+                icon: "🏜️",
+                voiceText: "ننتقل إلى الوحدة الثالثة: الطبيعة والجيولوجية المصرية. تنقسم مصر جغرافياً إلى أربعة أقاليم تضاريسية كبرى: أولاً وادي النيل والدلتا ومنخفض الفيوم وهي منطقة الزراعة والاستقرار، ثانياً الصحراء الغربية وتشمل ثلثي مساحة مصر وتضم الواحات والمنخفضات، ثالثاً الصحراء الشرقية وتتميز بسلاسل جبال البحر الأحمر، رابعاً شبه جزيرة سيناء وتضم أعلى قمة جبلية في مصر وهي جبل سانت كاترين.",
+                summaryPoints: [
+                    { title: "وادي النيل والدلتا والفيوم", text: "يمثل نحو 4% من مساحة مصر، لكنه يضم معظم السكان والآثار الفرعونية والزراعة." },
+                    { title: "الصحراء الغربية (68%)", text: "أكبر الأقاليم مساحة، غنية بالواحات (سيوة، البحرية، الداخلة، الخارجة، الفرافرة) والصحراء البيضاء." },
+                    { title: "الصحراء الشرقية (22%)", text: "تتميز بجبال البحر الأحمر الوعرة والأودية الجافة والمناجم." },
+                    { title: "شبه جزيرة سيناء (6%)", text: "تجمع بين السياحة الدينية (سانت كاترين)، الجبلية، والشاطئية (شرم الشيخ ودهب)." }
+                ],
+                infographicHTML: `
+                    <div class="space-y-3">
+                        <div class="text-xs font-bold text-slate-500">نسبة مساحة الأقاليم التضاريسية في مصر تقريباً:</div>
+                        <div class="w-full h-10 rounded-2xl overflow-hidden flex text-[11px] font-bold text-white shadow-inner">
+                            <div style="width: 68%" class="bg-sand-500 flex items-center justify-center">الصحراء الغربية 68%</div>
+                            <div style="width: 22%" class="bg-amber-700 flex items-center justify-center">الشرقية 22%</div>
+                            <div style="width: 6%" class="bg-turq-600 flex items-center justify-center">سيناء</div>
+                            <div style="width: 4%" class="bg-emeraldEco-600 flex items-center justify-center">نيل</div>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                            <div class="p-2.5 rounded-xl bg-sand-50 dark:bg-slate-800"><strong>سياحة الواحات والسفاري:</strong> الصحراء الغربية</div>
+                            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-slate-800"><strong>سياحة الغوص والجبال:</strong> الصحراء الشرقية</div>
+                            <div class="p-2.5 rounded-xl bg-turq-50 dark:bg-slate-800"><strong>دينية وشاطئية:</strong> شبه جزيرة سيناء</div>
+                            <div class="p-2.5 rounded-xl bg-emeraldEco-50 dark:bg-slate-800"><strong>ثقافية ونيلية:</strong> الوادي والدلتا</div>
+                        </div>
+                    </div>
+                `,
+                linksText: "تفسر لك هذه الوحدة لماذا تتنوع الأنشطة السياحية في مصر؛ فكل إقليم تضاريسي هنا سيُستثمر لاحقاً كنموذج في (الوحدة 6: نماذج السياحة البيئية) و(الوحدة 7: السياحة الجيولوجية والمحميات)."
+            },
+            {
+                id: 4,
+                page: "ص 46",
+                week: "الأسبوع 4-7",
+                title: "التكوينات الجيولوجية والمناخ والبيئة النباتية والحيوانية",
+                subtitle: "أساس التنوع الحيوي والجيولوجي في مصر",
+                icon: "🌿",
+                voiceText: "الوحدة الرابعة تجمع بين التكوينات الجيولوجية والمناخ والحياة النباتية والحيوانية. جيولوجياً، تتنوع صخور مصر من صخور أركية نارية في جبال البحر الأحمر وسيناء، إلى الحجر الرملي النوبي الخزان الأكبر للمياه الجوفية، والحجر الجيري الغني بالحفريات. ومناخياً تتنوع مصر بين إقليم البحر المتوسط المعتدل الممطر شتاءً، والإقليم الصحراوي الجاف. هذا التنوع صنع بيئة نباتية وحيوانية فريدة مثل أشجار المانجروف والغزال المصري والوعل النوبي.",
+                summaryPoints: [
+                    { title: "التكوينات الجيولوجية", text: "صخور أركية (صلبة في الجنوب وسيناء) • حجر رملي نوبي (خزان مياه جوفية) • حجر جيري (تكوينات كارستية وكهوف وحفريات)." },
+                    { title: "الأقاليم المناخية في مصر", text: "إقليم البحر المتوسط (شمالاً - معتدل ممطر شتاءً) • الإقليم شبه الصحراوي • الإقليم الصحراوي (حار جاف صيفاً)." },
+                    { title: "البيئة النباتية", text: "نباتات طبيعية صحراوية، وأشجار المانجروف الساحلية على البحر الأحمر التي تحمي الشواطئ." },
+                    { title: "البيئة الحيوانية والطيور", text: "مصر مسار رئيسي للطيور المهاجرة، وتضم كائنات نادرة مثل الوعل النوبي، الغزال المصري، والسلاحف البحرية." }
+                ],
+                infographicHTML: `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 border-t-4 border-slate-600">
+                            <h4 class="font-bold text-sm mb-2">🪨 طبقات جيولوجية</h4>
+                            <ul class="text-xs space-y-1.5 text-slate-600 dark:text-slate-300">
+                                <li>• <strong>أركي:</strong> جرانيت وبازلت (سانت كاترين)</li>
+                                <li>• <strong>رملي نوبي:</strong> مياه جوفية للواحات</li>
+                                <li>• <strong>جيري:</strong> كهوف وصحراء بيضاء</li>
+                            </ul>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-sky-50 dark:bg-slate-800 border-t-4 border-sky-500">
+                            <h4 class="font-bold text-sm mb-2">🌦️ الأقاليم المناخية</h4>
+                            <ul class="text-xs space-y-1.5 text-slate-600 dark:text-slate-300">
+                                <li>• <strong>البحر المتوسط:</strong> معتدل شمالاً</li>
+                                <li>• <strong>شبه الصحراوي:</strong> وسط الدلتا والصعيد</li>
+                                <li>• <strong>الصحراوي:</strong> جنوب مصر والصحاري</li>
+                            </ul>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emeraldEco-50 dark:bg-slate-800 border-t-4 border-emeraldEco-500">
+                            <h4 class="font-bold text-sm mb-2">🦅 التنوع الحيوي</h4>
+                            <ul class="text-xs space-y-1.5 text-slate-600 dark:text-slate-300">
+                                <li>• <strong>نباتات:</strong> مانجروف، أكاسيا، نباتات طبية</li>
+                                <li>• <strong>حيوانات:</strong> وعل نوبي، غزال مصري</li>
+                                <li>• <strong>طيور:</strong> مسار هجرة عالمي للطيور</li>
+                            </ul>
+                        </div>
+                    </div>
+                `,
+                linksText: "تُعد هذه الوحدة الجسر المباشر لـ (الوحدة 7: السياحة الجيولوجية والمحميات)؛ لأن حماية الحفريات وأشجار المانجروف والوعل النوبي هي السبب الرئيسي لإنشاء المحميات الطبيعية في مصر!"
+            },
+            {
+                id: 5,
+                page: "ص 55",
+                week: "الأسبوع 9",
+                title: "السياحة البيئية ومفهومها وأهدافها",
+                subtitle: "السفر المسؤول لحماية الطبيعة ودعم السكان",
+                icon: "🌱",
+                voiceText: "الوحدة الخامسة: السياحة البيئية. هي السفر المسؤول إلى المناطق الطبيعية بهدف الاستمتاع بها ودراستها دون الإضرار بالنظام البيئي، مع تحسين مستوى معيشة السكان المحليين. تقوم على ثلاث ركائز أساسية: الحفاظ على البيئة الطبيعية، التوعية البيئية للسياح، وتحقيق عائد اقتصادي واجتماعي عادل للمجتمع المحلي.",
+                summaryPoints: [
+                    { title: "مفهوم السياحة البيئية (Ecotourism)", text: "سياحة قائمة على الطبيعة تهدف للاستمتاع بالبيئة وحمايتها من التدهور ونشر الوعي البيئي." },
+                    { title: "أهداف السياحة البيئية", text: "1) حماية التنوع البيولوجي • 2) دعم الاقتصاد المحلي • 3) تثقيف السائح بيئياً • 4) تحقيق التنمية المستدامة." },
+                    { title: "الفرق عن السياحة التقليدية", text: "التقليدية تعتمد على الأعداد الضخمة والمنشآت الخرسانية، بينما البيئية تعتمد على مجموعات صغيرة وتصميم بيئي مستدام." }
+                ],
+                infographicHTML: `
+                    <div class="flex flex-col items-center">
+                        <div class="w-full max-w-md space-y-2 text-center text-white font-bold text-sm">
+                            <div class="bg-emeraldEco-600 p-3 rounded-t-3xl mx-12">1. حماية الطبيعة والتنوع الحيوي</div>
+                            <div class="bg-turq-600 p-3 rounded-xl mx-6">2. التوعية والتثقيف البيئي للسائح</div>
+                            <div class="bg-sand-500 text-slate-900 p-3.5 rounded-b-3xl">3. دعم السكان المحليين واقتصادهم</div>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-3">هرم الركائز الثلاث للسياحة البيئية المستدامة</p>
+                    </div>
+                `,
+                linksText: "تجمع هذه الوحدة كل ما تعلمته في (الوحدات 1-4) وتضعه في إطار عملي هو «السياحة البيئية»، وهي المقدمة النظرية للنماذج العملية في (الوحدة 6)."
+            },
+            {
+                id: 6,
+                page: "ص 66",
+                week: "الأسبوع 10",
+                title: "نماذج السياحة البيئية ومناطقها في مصر",
+                subtitle: "تطبيقات حقيقية من الصحراء إلى البحر",
+                icon: "🤿",
+                voiceText: "في الوحدة السادسة نتعرف على أشهر نماذج السياحة البيئية في مصر، ومنها: سياحة الغوص ومشاهدة الشعاب المرجانية في البحر الأحمر وجنوب سيناء، سياحة السفاري والواحات في الصحراء الغربية كسيوة والفرافرة، سياحة مراقبة الطيور في البحيرات الشمالية وأسوان، والسياحة الاستشفائية في سفاجا وسيوة والوادي الجديد.",
+                summaryPoints: [
+                    { title: "سياحة الغوص والشعاب المرجانية", text: "تتركز في شرم الشيخ، دهب، الغردقة، ومرسى علم." },
+                    { title: "سياحة السفاري والواحات", text: "الصحراء البيضاء، سيوة، البحرية، وجبل علبة." },
+                    { title: "سياحة مراقبة الطيور", text: "بحيرة البرلس، بحيرة قارون بالفيوم، ومحمية سالوجا وغزال بأسوان." },
+                    { title: "السياحة الاستشفائية والريفية", text: "رمال سفاجا السوداء، عيون سيوة، والبيوت البيئية في الفيوم." }
+                ],
+                infographicHTML: `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-turq-50 dark:bg-slate-800 border border-turq-200 dark:border-slate-700">
+                            <span class="text-2xl">🐠</span>
+                            <div><strong>البحر الأحمر وسيناء</strong><p class="text-xs text-slate-500">غوص • شعاب مرجانية • كائنات بحرية</p></div>
+                        </div>
+                        <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-sand-50 dark:bg-slate-800 border border-sand-200 dark:border-slate-700">
+                            <span class="text-2xl">🚙</span>
+                            <div><strong>الواحات والصحراء الغربية</strong><p class="text-xs text-slate-500">سفاري • تخييم • سياحة استشفائية</p></div>
+                        </div>
+                        <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-emeraldEco-50 dark:bg-slate-800 border border-emeraldEco-200 dark:border-slate-700">
+                            <span class="text-2xl">🦩</span>
+                            <div><strong>البحيرات الشمالية وأسوان</strong><p class="text-xs text-slate-500">مراقبة الطيور المهاجرة والنادرة</p></div>
+                        </div>
+                        <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-amber-50 dark:bg-slate-800 border border-amber-200 dark:border-slate-700">
+                            <span class="text-2xl">🏡</span>
+                            <div><strong>قرى الفيوم والنوبة</strong><p class="text-xs text-slate-500">نزل بيئية (Eco-Lodges) وسياحة ريفية</p></div>
+                        </div>
+                    </div>
+                `,
+                linksText: "لاحظ كيف تستفيد هذه النماذج من مظاهر السطح التي درستها في (الوحدة 3) والبيئة النباتية والحيوانية من (الوحدة 4)، وهي تقودنا مباشرة إلى حماية هذه المناطق عبر (الوحدة 7: المحميات الطبيعية)."
+            },
+            {
+                id: 7,
+                page: "ص 78",
+                week: "الأسبوع 11",
+                title: "السياحة الجيولوجية والمحميات الطبيعية في مصر",
+                subtitle: "كنوز الأرض والتراث الطبيعي المحمي بالقانون",
+                icon: "🦕",
+                voiceText: "الوحدة السابعة من أهم وحدات المنهج: السياحة الجيولوجية والمحميات الطبيعية. المحمية الطبيعية هي منطقة جغرافية محددة مخصصة لحماية التنوع البيولوجي والجيولوجي بقوة القانون. تمتلك مصر نحو 30 محمية طبيعية. من أشهرها محمية رأس محمد البحرية، وادي الحيتان بالفيوم وهو موقع تراث عالمي لليونسكو، الصحراء البيضاء بالفرافرة، سانت كاترين، ووادي دجلة.",
+                summaryPoints: [
+                    { title: "السياحة الجيولوجية (Geotourism)", text: "السياحة التي تهتم بالتكوينات الصخرية، الكهوف، الحفريات، والظواهر الجيولوجية الفريدة." },
+                    { title: "تعريف المحمية الطبيعية", text: "مساحة من الأرض أو الماء ذات قيمة بيئية أو جيولوجية أو ثقافية تخضع لحماية قانونية خاصة." },
+                    { title: "أشهر المحميات الطبيعية في مصر", text: "رأس محمد (جنوب سيناء) • وادي الحيتان (الفيوم - تراث عالمي) • الصحراء البيضاء (الوادي الجديد) • سانت كاترين • جبل علبة." }
+                ],
+                infographicHTML: `
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs sm:text-sm text-right border-collapse">
+                            <thead>
+                                <tr class="bg-emeraldEco-600 text-white">
+                                    <th class="p-3 rounded-tr-xl">اسم المحمية</th>
+                                    <th class="p-3">الموقع</th>
+                                    <th class="p-3 rounded-tl-xl">أهم ما يميزها</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 dark:divide-slate-700 bg-slate-50 dark:bg-slate-800/50">
+                                <tr><td class="p-3 font-bold">رأس محمد</td><td class="p-3">جنوب سيناء</td><td class="p-3">أول محمية بمصر، شعاب مرجانية وأسماك نادرة</td></tr>
+                                <tr><td class="p-3 font-bold">وادي الحيتان</td><td class="p-3">الفيوم</td><td class="p-3">حفريات حيتان منقرضة (تراث عالمي - يونسكو)</td></tr>
+                                <tr><td class="p-3 font-bold">الصحراء البيضاء</td><td class="p-3">الفرافرة</td><td class="p-3">تكوينات طباشيرية بيضاء منحوتة بالرياح</td></tr>
+                                <tr><td class="p-3 font-bold">سانت كاترين</td><td class="p-3">جنوب سيناء</td><td class="p-3">أعلى قمة جبلية ونباتات طبية وتراث ديني</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `,
+                linksText: "تمثل المحميات التطبيق القانوني والأهم لـ (الوحدة 4: الجيولوجيا والتنوع الحيوي) و(الوحدة 5: السياحة البيئية)، وهي تتطلب وعياً مجتمعياً لحمايتها وهو ما ندرسه في (الوحدتين 8 و9)."
+            },
+            {
+                id: 8,
+                page: "ص 96",
+                week: "الأسبوع 12",
+                title: "البيئة الاجتماعية وعلاقتها بالسياحة",
+                subtitle: "الإنسان والمجتمع المضيف كعنصر جذب أساسي",
+                icon: "🤝",
+                voiceText: "نبدأ المسار الاجتماعي في الوحدة الثامنة: البيئة الاجتماعية وعلاقتها بالسياحة. البيئة الاجتماعية تشمل الإنسان، القيم، العادات، التقاليد، التراث الشعبي، وأنماط المعيشة. السياحة ليست فقط مشاهدة آثار وجبال، بل هي تفاعل إنساني وثقافي بين السائح والمجتمع المضيف. ولها آثار إيجابية مثل توفير فرص العمل والتبادل الثقافي، وآثار سلبية يجب الحذر منها مثل فقدان الهوية أو التلوث الثقافي.",
+                summaryPoints: [
+                    { title: "مفهوم البيئة الاجتماعية", text: "الإطار الإنساني والثقافي الذي يعيش فيه المجتمع المضيف ويشمل العادات والتقاليد واللغة والفنون." },
+                    { title: "الآثار الإيجابية للسياحة اجتماعياً", text: "خلق فرص عمل، رفع مستوى المعيشة، إحياء الحرف التراثية، وتبادل الثقافات." },
+                    { title: "الآثار السلبية المحتملة", text: "اندثار بعض التقاليد الأصيلة، التقليد الأعمى، أو حدوث صدام ثقافي إذا غاب الوعي." }
+                ],
+                infographicHTML: `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div class="p-4 rounded-2xl bg-emeraldEco-50 dark:bg-slate-800 border border-emeraldEco-200 dark:border-slate-700">
+                            <h4 class="font-bold text-emeraldEco-700 dark:text-emeraldEco-400 mb-2">✅ آثار اجتماعية إيجابية</h4>
+                            <ul class="space-y-1 text-xs">
+                                <li>• توفير فرص عمل للشباب والمرأة</li>
+                                <li>• إحياء الفنون والحرف اليدوية والتراثية</li>
+                                <li>• تعزيز التفاهم والسلام بين الشعوب</li>
+                            </ul>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-rose-50 dark:bg-slate-800 border border-rose-200 dark:border-slate-700">
+                            <h4 class="font-bold text-rose-700 dark:text-rose-400 mb-2">⚠️ تحديات وآثار سلبية</h4>
+                            <ul class="space-y-1 text-xs">
+                                <li>• خطر تشويه الهوية الثقافية المحلية</li>
+                                <li>• ارتفاع أسعار بعض السلع للسكان</li>
+                                <li>• الاحتكاك الثقافي غير المدروس</li>
+                            </ul>
+                        </div>
+                    </div>
+                `,
+                linksText: "تعود هذه الوحدة إلى القسم الثالث من (الوحدة 1: البيئة الاجتماعية)، وتوضح أن نجاح (الوحدة 5: السياحة البيئية) مستحيل بدون رضا ودعم المجتمع المحلي."
+            },
+            {
+                id: 9,
+                page: "ص 103",
+                week: "الأسبوع 13-14",
+                title: "إدارة عناصر البيئة الاجتماعية والثقافة السياحية",
+                subtitle: "كيف نصنع تجربة ترحيبية مستدامة؟",
+                icon: "🏛️",
+                voiceText: "في الوحدة التاسعة ندرس إدارة عناصر البيئة الاجتماعية لصالح النشاط السياحي والثقافة السياحية للمجتمع المصري. كيف ندير التفاعل بنجاح؟ من خلال نشر الوعي السياحي عبر الإعلام والتعليم، إشراك السكان المحليين في المشروعات السياحية مثل النوبيين والبدو في سيناء، الحفاظ على الحرف اليدوية، وتعزيز قيم حسن الضيافة والأمانة لدى العاملين والجمهور.",
+                summaryPoints: [
+                    { title: "مفهوم الثقافة السياحية", text: "مجموع المعارف والقيم والسلوكيات الإيجابية التي يتحلى بها أفراد المجتمع في التعامل مع السائح والآثار والبيئة." },
+                    { title: "آليات إدارة البيئة الاجتماعية", text: "1) التوعية الإعلامية والتعليمية • 2) دمج السكان المحليين اقتصادياً • 3) تسويق الحرف اليدوية والتراث • 4) احترام خصوصية السائح." },
+                    { title: "دور المجتمع المصري", text: "الشعب المصري معروف بحسن الضيافة؛ وتطوير هذه السمة يرفع معدلات تكرار الزيارة السياحية." }
+                ],
+                infographicHTML: `
+                    <div class="grid grid-cols-3 gap-3 text-center text-xs sm:text-sm">
+                        <div class="p-3.5 rounded-2xl bg-indigo-50 dark:bg-slate-800 border border-indigo-200 dark:border-slate-700">
+                            <div class="text-2xl mb-1">🎓</div>
+                            <strong>التعليم والإعلام</strong>
+                            <p class="text-[11px] text-slate-500 mt-1">نشر الوعي السياحي</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-emeraldEco-50 dark:bg-slate-800 border border-emeraldEco-200 dark:border-slate-700">
+                            <div class="text-2xl mb-1">🧑‍🤝‍🧑</div>
+                            <strong>إشراك المحليين</strong>
+                            <p class="text-[11px] text-slate-500 mt-1">أهل النوبة والبدو والواحات</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-sand-50 dark:bg-slate-800 border border-sand-200 dark:border-slate-700">
+                            <div class="text-2xl mb-1">🏺</div>
+                            <strong>الحرف التراثية</strong>
+                            <p class="text-[11px] text-slate-500 mt-1">حفظ الهوية وزيادة الدخل</p>
+                        </div>
+                    </div>
+                `,
+                linksText: "تُعد هذه الوحدة التطبيق الإداري لـ (الوحدة 8)؛ فبعد أن فهمنا عناصر البيئة الاجتماعية وآثارها، تعلمنا هنا كيف نديرها باحترافية لدعم القطاع السياحي."
+            },
+            {
+                id: 10,
+                page: "ص 119",
+                week: "إضافي / متكامل",
+                title: "المشكلات البيئية وتأثيرها على السياحة",
+                subtitle: "المخاطر التي تهدد المقومات الطبيعية والسياحية",
+                icon: "⚠️",
+                voiceText: "الوحدة العاشرة تدق ناقوس الخطر حول المشكلات البيئية وتأثيرها على السياحة. أبرز هذه المشكلات: التلوث الهوائي والمائي، تدمير الشعاب المرجانية بسبب الصيد الجائر أو مراسي السفن، التغير المناخي وارتفاع درجة الحرارة الذي يهدد الشواطئ، ومشكلة المخلفات الصلبة والبلاستيكية. كل هذه المشكلات تضر بصورة المقصد السياحي وتؤدي إلى تراجع أعداد السائحين.",
+                summaryPoints: [
+                    { title: "التلوث بأنواعه", text: "تلوث الهواء والماء والتربة والضوضاء، مما يقلل من جودة التجربة السياحية ويؤذي الصحة." },
+                    { title: "تدمير الشعاب المرجانية", text: "بسبب السلوكيات الخاطئة في الغوص وإلقاء المخلفات البلاستيكية في البحر الأحمر." },
+                    { title: "التغير المناخي والاحتباس الحراري", text: "يؤدي إلى ابيضاض الشعاب المرجانية وارتفاع منسوب سطح البحر وتآكل الشواطئ." },
+                    { title: "النفايات الصلبة", text: "تشوه المنظر الجمالي للمناطق السياحية والصحراوية وتضر بالحياة البرية." }
+                ],
+                infographicHTML: `
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs">
+                        <div class="p-3 rounded-2xl bg-rose-50 dark:bg-slate-800 border border-rose-200 dark:border-slate-700">
+                            <div class="text-2xl mb-1">🏭</div><strong>تلوث الهواء والماء</strong>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-orange-50 dark:bg-slate-800 border border-orange-200 dark:border-slate-700">
+                            <div class="text-2xl mb-1">🌡️</div><strong>التغير المناخي</strong>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-amber-50 dark:bg-slate-800 border border-amber-200 dark:border-slate-700">
+                            <div class="text-2xl mb-1">🗑️</div><strong>المخلفات البلاستيكية</strong>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-red-50 dark:bg-slate-800 border border-red-200 dark:border-slate-700">
+                            <div class="text-2xl mb-1">🪸</div><strong>ابيضاض الشعاب</strong>
+                        </div>
+                    </div>
+                `,
+                linksText: "تُظهر هذه الوحدة الخطر الذي يهدد كل ما بنيناه في (الوحدات 2 و6 و7)، وتمهد بشكل منطقي للحل العملي الأهم في ختام المنهج وهو (الوحدة 11: الطاقة الجديدة والمتجددة)."
+            },
+            {
+                id: 11,
+                page: "ص 130",
+                week: "إضافي / استدامة",
+                title: "مصادر الطاقة الجديدة والمتجددة في السياحة",
+                subtitle: "نحو سياحة خضراء ومنتجعات مستدامة",
+                icon: "☀️",
+                voiceText: "نختم منهجنا بالوحدة الحادية عشرة: مصادر الطاقة الجديدة والمتجددة في السياحة. لتقليل التلوث وحل المشكلات البيئية التي درسناها، تتجه الفنادق والمنتجعات الخضراء في مصر لاستخدام الطاقة النظيفة مثل: الطاقة الشمسية المثالية لمناخ مصر المشمس، طاقة الرياح خاصة على ساحل البحر الأحمر والزعفرانة، والطاقة الحيوية. استخدام هذه المصادر يخفض الانبعاثات الكربونية ويحافظ على البيئة ويجذب السائح البيئي.",
+                summaryPoints: [
+                    { title: "لماذا الطاقة المتجددة في السياحة؟", text: "لأنها نظيفة لا تسبب تلوثاً أو غازات دفيئة، ومستدامة لا تنفد، وتخفض تكاليف التشغيل على المدى الطويل." },
+                    { title: "الطاقة الشمسية (Solar)", text: "الأنسب لمصر لتسخين المياه وتوليد الكهرباء في المنتجعات والقرى البيئية." },
+                    { title: "طاقة الرياح (Wind)", text: "تتميز بها منطقة خليج السويس والزعفرانة وجبل الزيت." },
+                    { title: "المنتجعات الخضراء (Green Star)", text: "فنادق تحصل على شهادات بيئية لترشيد الطاقة والمياه وإعادة تدوير المخلفات." }
+                ],
+                infographicHTML: `
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs sm:text-sm text-right border-collapse">
+                            <thead>
+                                <tr class="bg-turq-700 text-white">
+                                    <th class="p-3 rounded-tr-xl">وجه المقارنة</th>
+                                    <th class="p-3">طاقة تقليدية (فحم/بترول)</th>
+                                    <th class="p-3 rounded-tl-xl">طاقة متجددة (شمس/رياح)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 dark:divide-slate-700 bg-slate-50 dark:bg-slate-800/50">
+                                <tr><td class="p-3 font-bold">الاستدامة</td><td class="p-3 text-rose-600 dark:text-rose-400">قابلة للنفاد</td><td class="p-3 text-emeraldEco-600 dark:text-emeraldEco-400 font-bold">متجددة دائمة</td></tr>
+                                <tr><td class="p-3 font-bold">التأثير البيئي</td><td class="p-3 text-rose-600 dark:text-rose-400">تلوث وانبعاثات كربونية</td><td class="p-3 text-emeraldEco-600 dark:text-emeraldEco-400 font-bold">نظيفة وصديقة للبيئة</td></tr>
+                                <tr><td class="p-3 font-bold">الجاذبية السياحية</td><td class="p-3">محدودة بيئياً</td><td class="p-3 font-bold">تجذب السياحة البيئية الواعية</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `,
+                linksText: "تُغلق هذه الوحدة دائرة المنهج بالكامل: فهي الحل المستدام للمشكلات في (الوحدة 10)، وتخدم أهداف (الوحدة 5: السياحة البيئية)، وتحمي المقومات الطبيعية التي بدأنا بها في (الوحدة 1)."
+            }
+        ];
+
+        // ========================= بنك الأسئلة (18 سؤال) =========================
+        const quizQuestions = [
+            { unit: 1, q: "تُعد النباتات والكائنات الدقيقة (المحللة) من المكونات:", options: ["غير الحيوية للبيئة", "الحيوية للبيئة", "المشيدة بواسطة الإنسان", "الاجتماعية فقط"], ans: 1, exp: "النباتات والحيوانات والكائنات الدقيقة تُصنف ضمن المكونات الحيوية (Biotic) في النظام البيئي." },
+            { unit: 1, q: "المدن والمنتجعات الفندقية والطرق تُصنف ضمن البيئة:", options: ["الطبيعية", "المشيدة (الاصطناعية)", "الجيولوجية", "المناخية"], ans: 1, exp: "البيئة المشيدة هي كل ما أنشأه الإنسان لإشباع حاجاته وتسهيل حياته ونشاطه السياحي." },
+            { unit: 2, q: "(صح أم خطأ) يُعد المناخ المعتدل المشمس والموقع الجغرافي من المقومات البيئية الأساسية للمنتج السياحي.", options: ["صح", "خطأ"], ans: 0, exp: "صحيح، لأن المقومات الطبيعية هي المادة الخام التي يرتكز عليها الجذب السياحي." },
+            { unit: 3, q: "أكبر الأقاليم التضاريسية مساحة في مصر (نحو 68%) هو:", options: ["وادي النيل والدلتا", "الصحراء الشرقية", "الصحراء الغربية", "شبه جزيرة سيناء"], ans: 2, exp: "تشغل الصحراء الغربية نحو ثلثي مساحة مصر وتضم الواحات والصحراء البيضاء." },
+            { unit: 3, q: "تقع أعلى قمة جبلية في مصر (جبل سانت كاترين) في:", options: ["الصحراء الغربية", "الصحراء الشرقية", "شبه جزيرة سيناء", "الدلتا"], ans: 2, exp: "تضم شبه جزيرة سيناء جبل سانت كاترين وتشتهر بالسياحة الدينية والجبلية والشاطئية." },
+            { unit: 4, q: "الصخور التي تُعد الخزان الرئيسي للمياه الجوفية في الصحراء الغربية هي:", options: ["الحجر الرملي النوبي", "الصخور البركانية", "الحجر الجيري فقط", "الجرانيت"], ans: 0, exp: "الحجر الرملي النوبي يتميز بمساميته وقدرته العالية على تخزين المياه الجوفية بالواحات." },
+            { unit: 4, q: "تتميز شواطئ البحر الأحمر بوجود أشجار ساحلية نادرة تحمي الشاطئ وتسمى:", options: ["الأرز", "المانجروف (الشورى)", "البلوط", "الزيتون"], ans: 1, exp: "أشجار المانجروف تنمو في المياه المالحة وتُعد بيئة مهمة لتكاثر الأسماك والطيور." },
+            { unit: 5, q: "أي مما يلي يُعد من الأهداف الأساسية للسياحة البيئية؟", options: ["بناء أكبر عدد من الأبراج الخرسانية", "حماية الطبيعة ودعم السكان المحليين", "الصيد الجائر للكائنات النادرة", "زيادة الانبعاثات الكربونية"], ans: 1, exp: "السياحة البيئية تقوم على حماية الطبيعة، التوعية البيئية، وتحقيق عائد عادل للسكان المحليين." },
+            { unit: 6, q: "تتركز سياحة الغوص ومشاهدة الشعاب المرجانية بشكل رئيسي في:", options: ["الصحراء البيضاء", "البحر الأحمر وجنوب سيناء", "منخفض الفيوم", "الدلتا"], ans: 1, exp: "شرم الشيخ ودهب والغردقة ومرسى علم تُعد من أفضل مواقع الغوص عالمياً." },
+            { unit: 6, q: "(صح أم خطأ) تُستخدم البحيرات الشمالية ومحمية سالوجا وغزال في سياحة مراقبة الطيور.", options: ["صح", "خطأ"], ans: 0, exp: "صحيح، لأن مصر تقع على مسار رئيسي لهجرة الطيور." },
+            { unit: 7, q: "المحمية المصرية المدرجة على قائمة التراث العالمي لليونسكو لاحتوائها على حفريات حيتان هي:", options: ["رأس محمد", "وادي دجلة", "وادي الحيتان بالفيوم", "البرلس"], ans: 2, exp: "وادي الحيتان يضم هياكل عظمية لحيتان بدائية منقرضة تُعد كنزاً جيولوجياً عالمياً." },
+            { unit: 7, q: "أول محمية طبيعية أُعلنت في مصر هي محمية:", options: ["رأس محمد", "سيوة", "الصحراء البيضاء", "نبق"], ans: 0, exp: "أُعلنت محمية رأس محمد في جنوب سيناء كأول محمية طبيعية في مصر عام 1983." },
+            { unit: 8, q: "من الآثار الاجتماعية الإيجابية للسياحة على المجتمع المضيف:", options: ["اندثار التقاليد الأصيلة", "توفير فرص عمل وإحياء الحرف التراثية", "تلوث الشواطئ", "صدام الثقافات"], ans: 1, exp: "السياحة تسهم في خلق الوظائف وزيادة الدخل وتشجيع الصناعات اليدوية التراثية." },
+            { unit: 9, q: "يُقصد بـ «الثقافة السياحية للمجتمع»:", options: ["بناء الفنادق فقط", "السلوكيات والقيم الإيجابية في التعامل مع السائح والآثار والبيئة", "منع السياح من زيارة المناطق الشعبية", "إلغاء الحرف اليدوية"], ans: 1, exp: "الثقافة السياحية تعني وعي المجتمع بقيمة السياحة وحسن ضيافة الزائرين." },
+            { unit: 10, q: "يؤدي ارتفاع درجات الحرارة (التغير المناخي) إلى ظاهرة خطيرة في البحر الأحمر وهي:", options: ["زيادة الشعاب المرجانية", "ابيضاض الشعاب المرجانية وتلفها", "تحسن جودة الهواء", "زيادة الأمطار الغزيرة"], ans: 1, exp: "ارتفاع حرارة المياه يسبب طرد الطحالب التكافلية من الشعاب مما يؤدي لابيضاضها وموتها." },
+            { unit: 10, q: "(صح أم خطأ) المخلفات البلاستيكية في البحار والصحاري لا تؤثر على السياحة البيئية.", options: ["صح", "خطأ"], ans: 1, exp: "خطأ، لأن المخلفات البلاستيكية تشوه المنظر الجمالي وتقتل الكائنات البحرية والبرية." },
+            { unit: 11, q: "أي من مصادر الطاقة التالية يُعد الأنسب للمنتجعات الخضراء في مصر بسبب سطوعها طوال العام؟", options: ["الفحم الحجري", "المازوت", "الطاقة الشمسية", "النفايات النووية"], ans: 2, exp: "مصر تتمتع بأحد أعلى معدلات السطوع الشمسي في العالم، مما يجعل الطاقة الشمسية الخيار الأمثل." },
+            { unit: 11, q: "تتميز مصادر الطاقة الجديدة والمتجددة بأنها:", options: ["قابلة للنفاد ومكلفة بيئياً", "دائمة ونظيفة وتقلل الانبعاثات الكربونية", "تسبب الاحتباس الحراري", "غير صالحة للاستخدام في الفنادق"], ans: 1, exp: "الطاقة المتجددة كالشمس والرياح صديقة للبيئة وتدعم مفهوم السياحة المستدامة." }
+        ];
+
+        // ========================= حالة التطبيق =========================
+        let completedUnits = JSON.parse(localStorage.getItem('ecoTourismCompleted') || '[]');
+        let currentUnitId = 1;
+        let speechRate = 1;
+        let isSpeaking = false;
+        let currentUtterance = null;
+
+        // حالة الاختبار
+        let quizIndex = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+        let wrongUnits = new Set();
+
+        // ========================= الوضع الليلي/النهاري =========================
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        }
+
+        // ========================= رسائل Toast =========================
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        // ========================= التنقل بين الأقسام =========================
+        function showSection(sectionId) {
+            stopVoice();
+            document.getElementById('section-home').classList.add('hidden');
+            document.getElementById('section-unit').classList.add('hidden');
+            document.getElementById('section-map').classList.add('hidden');
+            document.getElementById('section-quiz').classList.add('hidden');
+
+            document.getElementById(`section-${sectionId}`).classList.remove('hidden');
+
+            // تحديث الأزرار العلوية
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-emeraldEco-100', 'text-emeraldEco-800', 'dark:bg-emeraldEco-900/50', 'dark:text-emeraldEco-300');
+                btn.classList.add('text-slate-600', 'dark:text-slate-300');
+            });
+            const activeBtn = document.getElementById(`nav-${sectionId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-emeraldEco-100', 'text-emeraldEco-800', 'dark:bg-emeraldEco-900/50', 'dark:text-emeraldEco-300');
+                activeBtn.classList.remove('text-slate-600', 'dark:text-slate-300');
+            }
+
+            if (sectionId === 'home') renderUnitsGrid();
+            if (sectionId === 'quiz') startQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ========================= تحديث شريط التقدم =========================
+        function updateProgressUI() {
+            const total = unitsData.length;
+            const done = completedUnits.length;
+            const pct = Math.round((done / total) * 100);
+            document.getElementById('progress-percent').textContent = `${pct}%`;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+            document.getElementById('progress-count').textContent = `أتممت ${done} من ${total} وحدة`;
+        }
+
+        function resetProgress() {
+            completedUnits = [];
+            localStorage.setItem('ecoTourismCompleted', JSON.stringify(completedUnits));
+            updateProgressUI();
+            renderUnitsGrid();
+            showToast('تم إعادة ضبط التقدم');
+        }
+
+        // ========================= رسم بطاقات الوحدات =========================
+        function renderUnitsGrid() {
+            updateProgressUI();
+            const grid = document.getElementById('units-grid');
+            grid.innerHTML = unitsData.map(unit => {
+                const isDone = completedUnits.includes(unit.id);
+                return `
+                <div onclick="openUnit(${unit.id})" class="group cursor-pointer bg-white dark:bg-slate-900 rounded-2xl p-5 border ${isDone ? 'border-emeraldEco-500 ring-1 ring-emeraldEco-500/20' : 'border-slate-200 dark:border-slate-800'} hover:border-emeraldEco-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4">
+                    <div class="space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="w-12 h-12 rounded-2xl bg-emeraldEco-50 dark:bg-slate-800 flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                                ${unit.icon}
+                            </span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                                    ${unit.page}
+                                </span>
+                                ${isDone ? `<span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emeraldEco-100 dark:bg-emeraldEco-900/50 text-emeraldEco-700 dark:text-emeraldEco-300">✓ مكتملة</span>` : ''}
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-turq-600 dark:text-turq-400">الوحدة ${unit.id} • ${unit.week}</div>
+                            <h4 class="font-extrabold text-base mt-1 text-slate-900 dark:text-white group-hover:text-emeraldEco-700 dark:group-hover:text-emeraldEco-400 transition">
+                                ${unit.title}
+                            </h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${unit.subtitle}</p>
+                        </div>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-emeraldEco-700 dark:text-emeraldEco-400">
+                        <span class="flex items-center gap-1">🎧 فويس نوت + إنفوجرافيك</span>
+                        <span>ابدأ المذاكرة ←</span>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // ========================= فتح وحدة دراسية =========================
+        function openUnit(id) {
+            currentUnitId = id;
+            const unit = unitsData.find(u => u.id === id);
+            if (!unit) return;
+
+            const isDone = completedUnits.includes(id);
+
+            document.getElementById('btn-prev-unit').disabled = (id === 1);
+            document.getElementById('btn-next-unit').disabled = (id === unitsData.length);
+
+            const content = document.getElementById('unit-content');
+            content.innerHTML = `
+                <!-- ترويسة الوحدة -->
+                <div class="bg-gradient-to-l from-emeraldEco-800 to-turq-700 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div class="space-y-2">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold">
+                                الوحدة ${unit.id} من 11 • ${unit.week} • الكتاب ${unit.page}
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-black">${unit.icon} ${unit.title}</h2>
+                            <p class="text-emeraldEco-100 text-sm">${unit.subtitle}</p>
+                        </div>
+                        <button onclick="toggleComplete(${unit.id})" id="btn-complete" class="px-5 py-3 rounded-2xl font-bold text-sm shadow-md transition ${isDone ? 'bg-sand-500 text-slate-950' : 'bg-white text-emeraldEco-800 hover:bg-sand-100'}">
+                            ${isDone ? '✅ أتممت مذاكرة هذه الوحدة' : 'تحديد كـ «مكتملة»'}
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 1. مشغل الفويس نوت (Voice Note) -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-turq-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-emeraldEco-500 animate-pulse"></span>
+                            <h3 class="font-extrabold text-base">🎧 فويس نوت شرح مختصرة</h3>
+                        </div>
+                        <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-bold">
+                            <button onclick="setSpeed(1)" class="speed-btn px-2.5 py-1 rounded-lg ${speechRate === 1 ? 'bg-emeraldEco-600 text-white' : ''}">1x</button>
+                            <button onclick="setSpeed(1.25)" class="speed-btn px-2.5 py-1 rounded-lg ${speechRate === 1.25 ? 'bg-emeraldEco-600 text-white' : ''}">1.25x</button>
+                            <button onclick="setSpeed(1.5)" class="speed-btn px-2.5 py-1 rounded-lg ${speechRate === 1.5 ? 'bg-emeraldEco-600 text-white' : ''}">1.5x</button>
+                        </div>
+                    </div>
+
+                    <div id="voice-player" class="flex items-center gap-4 bg-emeraldEco-50 dark:bg-slate-800/80 p-4 rounded-2xl border border-emeraldEco-100 dark:border-slate-700">
+                        <button onclick="toggleVoice(${unit.id})" id="play-voice-btn" class="w-12 h-12 shrink-0 rounded-full bg-emeraldEco-600 hover:bg-emeraldEco-700 text-white flex items-center justify-center shadow-md transition">
+                            <svg id="icon-play" class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                            <svg id="icon-stop" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z" clip-rule="evenodd"/></svg>
+                        </button>
+                        <!-- موجات صوتية -->
+                        <div class="flex-1 flex items-center justify-center gap-1 h-8 overflow-hidden">
+                            ${Array.from({length: 28}).map((_, i) => `<div class="wave-bar bg-emeraldEco-600 dark:bg-emeraldEco-400" style="height:${6 + (i % 4) * 5}px"></div>`).join('')}
+                        </div>
+                        <button onclick="document.getElementById('voice-transcript').classList.toggle('hidden')" class="text-xs font-bold text-emeraldEco-700 dark:text-emeraldEco-400 underline shrink-0">
+                            عرض النص
+                        </button>
+                    </div>
+
+                    <div id="voice-transcript" class="hidden p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 text-sm leading-relaxed text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                        ${unit.voiceText}
+                    </div>
+                </div>
+
+                <!-- 2. الملخص المركز -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <h3 class="font-extrabold text-lg flex items-center gap-2">
+                        <span class="w-2 h-5 rounded-full bg-turq-500"></span>
+                        الملخص المركز (الزبدة للحفظ والفهم)
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${unit.summaryPoints.map(pt => `
+                            <div class="p-4 rounded-2xl bg-sand-50 dark:bg-slate-800/70 border border-sand-200/80 dark:border-slate-700 space-y-1">
+                                <h4 class="font-extrabold text-sm text-emeraldEco-800 dark:text-emeraldEco-400">• ${pt.title}</h4>
+                                <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${pt.text}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- 3. الإنفوجرافيك والشرح البصري -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <h3 class="font-extrabold text-lg flex items-center gap-2">
+                        <span class="w-2 h-5 rounded-full bg-sand-500"></span>
+                        الإنفوجرافيك والشرح البصري
+                    </h3>
+                    <div>${unit.infographicHTML}</div>
+                </div>
+
+                <!-- 4. قسم الربط الذكي -->
+                <div class="bg-gradient-to-l from-indigo-50 to-turq-50 dark:from-slate-900 dark:to-slate-800 rounded-3xl p-6 border border-indigo-200 dark:border-slate-700 space-y-3">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <h3 class="font-extrabold text-base text-indigo-900 dark:text-indigo-300 flex items-center gap-2">
+                            🔗 الربط الذكي بباقي المنهج
+                        </h3>
+                        <button onclick="showSection('map')" class="text-xs font-bold text-indigo-700 dark:text-indigo-400 underline">عرض خريطة الربط الشاملة</button>
+                    </div>
+                    <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${unit.linksText}</p>
+                </div>
+
+                <!-- زر إتمام المذاكرة السفلي -->
+                <div class="flex justify-center pt-2">
+                    <button onclick="toggleComplete(${unit.id})" class="px-8 py-3.5 rounded-2xl font-extrabold text-sm shadow-lg transition transform hover:-translate-y-0.5 ${isDone ? 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300' : 'bg-emeraldEco-600 hover:bg-emeraldEco-700 text-white'}">
+                        ${isDone ? 'إلغاء علامة الإتمام' : '✅ أتممت مذاكرة هذه الوحدة'}
+                    </button>
+                </div>
+            `;
+
+            showSection('unit');
+        }
+
+        function navigateUnit(dir) {
+            const nextId = currentUnitId + dir;
+            if (nextId >= 1 && nextId <= unitsData.length) {
+                openUnit(nextId);
+            }
+        }
+
+        function toggleComplete(id) {
+            if (completedUnits.includes(id)) {
+                completedUnits = completedUnits.filter(u => u !== id);
+                showToast('تم إزالة الوحدة من المكتملة');
+            } else {
+                completedUnits.push(id);
+                showToast('أحسنت! تم حفظ تقدمك في الوحدة 🎉');
+            }
+            localStorage.setItem('ecoTourismCompleted', JSON.stringify(completedUnits));
+            updateProgressUI();
+            openUnit(id);
+        }
+
+        // ========================= مشغل الفويس نوت (Web Speech API) =========================
+        function setSpeed(rate) {
+            speechRate = rate;
+            document.querySelectorAll('.speed-btn').forEach(b => {
+                b.classList.toggle('bg-emeraldEco-600', b.textContent === `${rate}x`);
+                b.classList.toggle('text-white', b.textContent === `${rate}x`);
+            });
+            if (isSpeaking) {
+                const unitId = currentUnitId;
+                stopVoice();
+                toggleVoice(unitId);
+            }
+        }
+
+        function stopVoice() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            isSpeaking = false;
+            const player = document.getElementById('voice-player');
+            const iconPlay = document.getElementById('icon-play');
+            const iconStop = document.getElementById('icon-stop');
+            if (player) player.classList.remove('playing');
+            if (iconPlay) iconPlay.classList.remove('hidden');
+            if (iconStop) iconStop.classList.add('hidden');
+        }
+
+        function toggleVoice(unitId) {
+            if (!('speechSynthesis' in window)) {
+                showToast('متصفحك لا يدعم القراءة الصوتية، يمكنك قراءة النص');
+                document.getElementById('voice-transcript').classList.remove('hidden');
+                return;
+            }
+            if (isSpeaking) {
+                stopVoice();
+                return;
+            }
+            const unit = unitsData.find(u => u.id === unitId);
+            if (!unit) return;
+
+            currentUtterance = new SpeechSynthesisUtterance(unit.voiceText);
+            currentUtterance.lang = 'ar-EG';
+            currentUtterance.rate = speechRate;
+
+            currentUtterance.onstart = () => {
+                isSpeaking = true;
+                document.getElementById('voice-player')?.classList.add('playing');
+                document.getElementById('icon-play')?.classList.add('hidden');
+                document.getElementById('icon-stop')?.classList.remove('hidden');
+            };
+            currentUtterance.onend = stopVoice;
+            currentUtterance.onerror = stopVoice;
+
+            window.speechSynthesis.speak(currentUtterance);
+        }
+
+        // ========================= الاختبار النهائي التفاعلي =========================
+        function startQuiz() {
+            quizIndex = 0;
+            quizScore = 0;
+            quizAnswered = false;
+            wrongUnits = new Set();
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const container = document.getElementById('quiz-container');
+            if (quizIndex >= quizQuestions.length) {
+                const pct = Math.round((quizScore / quizQuestions.length) * 100);
+                let grade = 'ممتاز 🌟';
+                if (pct < 85 && pct >= 70) grade = 'جيد جداً 👏';
+                else if (pct < 70 && pct >= 50) grade = 'جيد 👍';
+                else if (pct < 50) grade = 'يحتاج مراجعة مركزة 💪';
+
+                const wrongArr = Array.from(wrongUnits).sort((a,b) => a - b);
+
+                container.innerHTML = `
+                    <div class="text-center space-y-5">
+                        <div class="text-5xl">${pct >= 70 ? '🏆' : '📚'}</div>
+                        <h3 class="text-2xl font-black">انتهى الاختبار!</h3>
+                        <div class="inline-flex flex-col items-center p-6 rounded-3xl bg-emeraldEco-50 dark:bg-slate-800 border border-emeraldEco-200 dark:border-slate-700">
+                            <span class="text-4xl font-black text-emeraldEco-700 dark:text-emeraldEco-400">${pct}%</span>
+                            <span class="text-sm font-bold mt-1">${quizScore} من ${quizQuestions.length} إجابة صحيحة — ${grade}</span>
+                        </div>
+                        ${wrongArr.length > 0 ? `
+                            <div class="text-right p-4 rounded-2xl bg-amber-50 dark:bg-slate-800/80 border border-amber-200 dark:border-slate-700 space-y-2">
+                                <h4 class="font-bold text-sm text-amber-800 dark:text-amber-400">الوحدات التي ننصحك بمراجعتها:</h4>
+                                <div class="flex flex-wrap gap-2">
+                                    ${wrongArr.map(uId => `<button onclick="openUnit(${uId})" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-amber-300 dark:border-slate-700 text-xs font-bold hover:border-emeraldEco-500 transition">مراجعة الوحدة ${uId}</button>`).join('')}
+                                </div>
+                            </div>
+                        ` : `<p class="text-emeraldEco-600 font-bold text-sm">رائع! أجبت على جميع الأسئلة بشكل صحيح دون أخطاء!</p>`}
+                        <div>
+                            <button onclick="startQuiz()" class="px-6 py-3 rounded-2xl bg-emeraldEco-600 hover:bg-emeraldEco-700 text-white font-bold text-sm shadow-md transition">
+                                إعادة الاختبار ↻
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const q = quizQuestions[quizIndex];
+            const progressPct = Math.round(((quizIndex) / quizQuestions.length) * 100);
+
+            container.innerHTML = `
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+                        <span>سؤال ${quizIndex + 1} من ${quizQuestions.length}</span>
+                        <span>مرتبط بالوحدة ${q.unit}</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full bg-emeraldEco-500 transition-all" style="width:${progressPct}%"></div>
+                    </div>
+                </div>
+                <h3 class="text-lg sm:text-xl font-extrabold leading-snug">${q.q}</h3>
+                <div class="space-y-3" id="quiz-options">
+                    ${q.options.map((opt, idx) => `
+                        <button onclick="selectAnswer(${idx})" class="quiz-opt w-full text-right p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-emeraldEco-500 font-bold text-sm transition flex items-center justify-between">
+                            <span>${opt}</span>
+                        </button>
+                    `).join('')}
+                </div>
+                <div id="quiz-feedback" class="hidden p-4 rounded-2xl text-sm leading-relaxed"></div>
+                <div class="flex justify-end">
+                    <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-emeraldEco-600 hover:bg-emeraldEco-700 text-white font-bold text-sm transition">
+                        السؤال التالي ←
+                    </button>
+                </div>
+            `;
+        }
+
+        function selectAnswer(selectedIdx) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const q = quizQuestions[quizIndex];
+            const btns = document.querySelectorAll('.quiz-opt');
+            const fb = document.getElementById('quiz-feedback');
+
+            btns.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === q.ans) {
+                    btn.classList.add('border-emeraldEco-500', 'bg-emeraldEco-50', 'dark:bg-emeraldEco-900/30', 'text-emeraldEco-800', 'dark:text-emeraldEco-300');
+                } else if (idx === selectedIdx) {
+                    btn.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-900/30', 'text-rose-800', 'dark:text-rose-300');
+                }
+            });
+
+            if (selectedIdx === q.ans) {
+                quizScore++;
+                fb.className = 'p-4 rounded-2xl text-sm leading-relaxed bg-emeraldEco-50 dark:bg-emeraldEco-900/30 text-emeraldEco-900 dark:text-emeraldEco-200 border border-emeraldEco-200 dark:border-emeraldEco-800';
+                fb.innerHTML = `<strong>✅ إجابة صحيحة!</strong> ${q.exp}`;
+            } else {
+                wrongUnits.add(q.unit);
+                fb.className = 'p-4 rounded-2xl text-sm leading-relaxed bg-rose-50 dark:bg-rose-900/30 text-rose-900 dark:text-rose-200 border border-rose-200 dark:border-rose-800';
+                fb.innerHTML = `<strong>❌ إجابة غير صحيحة.</strong> ${q.exp}`;
+            }
+            fb.classList.remove('hidden');
+            document.getElementById('quiz-next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            quizIndex++;
+            quizAnswered = false;
+            renderQuestion();
+        }
+
+        // تشغيل مبدئي
+        renderUnitsGrid();
+    </script>
+</body>
+</html>
